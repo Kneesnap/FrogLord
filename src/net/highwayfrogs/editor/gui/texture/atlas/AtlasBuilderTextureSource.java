@@ -100,6 +100,8 @@ public class AtlasBuilderTextureSource implements ITextureSource {
     }
 
     private void setupNewCacheImage() {
+        boolean isResize = this.cachedImage != null;
+
         try {
             this.cachedImage = new BufferedImage(this.atlas.getAtlasWidth(), this.atlas.getAtlasHeight(), BufferedImage.TYPE_INT_ARGB);
         } catch (OutOfMemoryError ex) {
@@ -107,6 +109,11 @@ public class AtlasBuilderTextureSource implements ITextureSource {
         }
 
         this.cachedFxImage = new WritableImage(this.atlas.getAtlasWidth(), this.atlas.getAtlasHeight());
+
+        // Resizing changes the texture coordinates of everything.
+        if (isResize)
+            for (AtlasTexture texture : this.atlas.getTextures())
+                texture.markTextureCoordinatesDirty();
     }
 
     @Override
