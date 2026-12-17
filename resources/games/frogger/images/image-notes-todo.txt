@@ -1,0 +1,40 @@
+Image 867 (PSX) / 1440 (PC) / 868 (PC September 3)
+ - Hash: 79 / 900-902
+ - Length 4+
+ - TODO: Letter / number difference between the two images?
+ - Counterpart is 201 / 1298 swp_corrigm1a
+
+These two images are a copy of the above image, BUT are a dirty version.
+Image 868 (PSX) / 1441 (PC) / 869 (PC September 3)
+ - Hash: 493 / 523
+ - Length: 8-12
+ - Counterpart is 535 (PSX) / 1464 swp_corrigm1
+
+The pipe with sludge on it.
+Image 1377 (PSX) / PC (1432) / PC September 3 (1381)
+ - Hash: 440 / 721
+ - Length ? (There are no textures sharing this hash in build 71. Maybe other builds)
+ - Hrmm. I called this 'splash1'. However, there's reason to suspect this might be wrong from previous builds.
+ - Let's do a brute-force search on the '2' suffix between the hashes in different versions. Or maybe the suffix needs to be 2.
+  - Other version hash without the suffix: 389 / 487-488 length >= 11.
+
+
+
+CAVE (1)
+
+Old rock. We should investigate if the name is the same in PSX Alpha, and how that all works out.
+Image 527 (PSX) / PC (351)
+ - Hash: 103-104 / 540
+ - Length: 9+ if 103, <= 7 if 104.
+
+SUBURBIA (1)
+
+Thick road stripe.
+Image 1175 (PSX) / 846 (PC) / 1179 (PC September 3)
+ - Hash 210 / 516
+ - Length: 10+
+ - Could be sub_rd_strae_0.
+
+Lizard
+Texture ID 419 / 264
+136-138 MSVC: 366-369
