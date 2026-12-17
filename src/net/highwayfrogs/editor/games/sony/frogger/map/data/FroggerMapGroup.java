@@ -75,7 +75,7 @@ public class FroggerMapGroup extends SCGameData<FroggerGameInstance> {
         // Read polygon counts.
         for (int i = 0; i < FroggerMapPolygonType.values().length; i++) {
             FroggerMapPolygonType type = FroggerMapPolygonType.values()[i];
-            this.loadPolygonCounts[i] = (g2Supported || type != FroggerMapPolygonType.G2) ? reader.readUnsignedByteAsShort() : 0;
+            this.loadPolygonCounts[i] = (g2Supported || type != FroggerMapPolygonType.G2) ? reader.readUnsignedByte() : 0;
         }
         reader.alignRequireEmpty(Constants.INTEGER_SIZE); // Padding.
 
@@ -122,7 +122,7 @@ public class FroggerMapGroup extends SCGameData<FroggerGameInstance> {
         for (int i = 0; i < FroggerMapPolygonType.values().length; i++) {
             FroggerMapPolygonType polygonType = FroggerMapPolygonType.values()[i];
             List<FroggerMapPolygon> typedPolygons = this.polygonsByType[i];
-            int polygonCount = DataUtils.shortToUnsignedInt(this.loadPolygonCounts[i]);
+            int polygonCount = DataUtils.toUnsignedShort(this.loadPolygonCounts[i]);
             int polygonPointerAddress = this.loadPolygonPointers[i];
             if (polygonPointerAddress < 0 || polygonCount < 0)
                 throw new RuntimeException("Cannot load polygon list with " + polygonCount + " from " + NumberUtils.toHexString(polygonPointerAddress) + ".");
@@ -231,7 +231,7 @@ public class FroggerMapGroup extends SCGameData<FroggerGameInstance> {
         }
 
         // This data doesn't actually exist, so just write the pointer and be done with it.
-        writer.writeAddressTo(this.staticEntityListPointer);
+        writer.writeCurrentAddressTo(this.staticEntityListPointer);
         this.staticEntityListPointer = -1;
     }
 

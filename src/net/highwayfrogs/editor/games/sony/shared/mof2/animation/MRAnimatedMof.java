@@ -58,8 +58,8 @@ public class MRAnimatedMof extends MRBaseModelData {
         this.startAtFrameZero = forceFrameZero || (signature[0] == MR_ANIM_FILE_START_FRAME_AT_ZERO); // '1'
         this.transformType = MRAnimatedMofTransformType.getTypeFromOpcode(signature[1]);
 
-        int modelSetCount = reader.readUnsignedShortAsInt();
-        int staticMofCount = reader.readUnsignedShortAsInt();
+        int modelSetCount = reader.readUnsignedShort();
+        int staticMofCount = reader.readUnsignedShort();
         int modelSetPointer = reader.readInt();   // Right after header.
         int commonDataPointer = reader.readInt(); // Right after model set data.
         int staticMofTablePointer = reader.readInt(); // End of file.
@@ -138,7 +138,7 @@ public class MRAnimatedMof extends MRBaseModelData {
         int staticFilePointer = writer.writeNullPointer(); // After common data.
 
         // Write model sets.
-        writer.writeAddressTo(modelSetPointer);
+        writer.writeCurrentAddressTo(modelSetPointer);
         for (int i = 0; i < this.modelSets.size(); i++)
             this.modelSets.get(i).save(writer);
 
@@ -147,7 +147,7 @@ public class MRAnimatedMof extends MRBaseModelData {
             this.modelSets.get(i).writeModelSetData(writer);
 
         // Write common data.
-        writer.writeAddressTo(commonDataPointer);
+        writer.writeCurrentAddressTo(commonDataPointer);
         this.commonData.save(writer);
 
         // Write static MOFs.
@@ -163,7 +163,7 @@ public class MRAnimatedMof extends MRBaseModelData {
         }
 
         // Write MOF pointer table.
-        writer.writeAddressTo(staticFilePointer);
+        writer.writeCurrentAddressTo(staticFilePointer);
         for (int i = 0; i < mofPointers.length; i++)
             writer.writeInt(mofPointers[i]);
     }

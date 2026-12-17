@@ -82,7 +82,7 @@ public class VloFile extends SCSharedGameFile {
 
     @Override
     public void load(DataReader reader) {
-        String readSignature = reader.readTerminatedString(SIGNATURE_LENGTH);
+        String readSignature = reader.readStringOfLength(SIGNATURE_LENGTH);
         if (readSignature.equals(PSX_SIGNATURE)) {
             this.psxMode = true;
         } else {
@@ -171,11 +171,11 @@ public class VloFile extends SCSharedGameFile {
         if (version > CUSTOM_DATA_VERSION)
             getLogger().warning("Unsupported FrogLord texture data version %d found! (Supported Version: %d)", version, CUSTOM_DATA_VERSION);
 
-        int textureNameCount = reader.readUnsignedShortAsInt();
+        int textureNameCount = reader.readUnsignedShort();
         for (int i = 0; i < textureNameCount; i++) {
-            int index = reader.readUnsignedShortAsInt();
+            int index = reader.readUnsignedShort();
             int length = reader.readUnsignedByte();
-            String name = reader.readTerminatedString(length);
+            String name = reader.readStringOfLength(length);
             this.images.get(index).setCustomName(name);
         }
     }
@@ -193,13 +193,13 @@ public class VloFile extends SCSharedGameFile {
         }
 
         // Write images.
-        writer.writeAddressTo(imageHeaderPointer);
+        writer.writeCurrentAddressTo(imageHeaderPointer);
         for (int i = 0; i < this.images.size(); i++)
             this.images.get(i).save(writer);
 
         // Write CLUT entries.
         if (isPsxMode()) {
-            writer.writeAddressTo(clutStartAddress);
+            writer.writeCurrentAddressTo(clutStartAddress);
             List<VloClut> cluts = this.clutList.getCluts();
             for (int i = 0; i < cluts.size(); i++)
                 cluts.get(i).save(writer);
@@ -251,7 +251,7 @@ public class VloFile extends SCSharedGameFile {
             VloImage image = this.images.get(index);
             String imageName = image.getName();
             writer.writeUnsignedShort(index);
-            writer.writeUnsignedByte((short) imageName.length());
+            writer.writeUnsignedByte(imageName.length());
             writer.writeStringBytes(imageName);
         }
     }
@@ -283,7 +283,7 @@ public class VloFile extends SCSharedGameFile {
         }
     }
 
-    @SuppressWarnings("unused") // This is used to ensure we haven't broken VLO files in some way.
+    @SuppressWarnings("unused") // This can be used to ensure we haven't broken VLO files in some way. Call after loading image data.
     private void validateImageData() {
         int nonMatchingImages = 0;
         for (int i = 0; i < this.images.size(); i++) {

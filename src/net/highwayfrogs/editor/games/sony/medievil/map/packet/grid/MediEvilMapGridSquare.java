@@ -98,8 +98,8 @@ public class MediEvilMapGridSquare extends SCGameData<MediEvilGameInstance> impl
         this.tempColPrimIdPointer = reader.readInt();
         reader.skipBytesRequireEmpty(Constants.POINTER_SIZE); // Seems to be set to null during map load.
         this.tempSplinePointer = reader.readInt();
-        short colPrimCount = reader.readUnsignedByteAsShort();
-        short splineCount = reader.readUnsignedByteAsShort();
+        short colPrimCount = reader.readUnsignedByte();
+        short splineCount = reader.readUnsignedByte();
         reader.skipShort(); // Unknown garbage. Thought it was polygon count, but maybe not.
 
         // 2 Runtime pointer fields.
@@ -120,8 +120,8 @@ public class MediEvilMapGridSquare extends SCGameData<MediEvilGameInstance> impl
         this.tempColPrimIdPointer = writer.writeNullPointer();
         writer.writeNullPointer(); // Seems to be set to null during map load.
         this.tempSplinePointer = writer.writeNullPointer();
-        writer.writeUnsignedByte((short) this.collprims.size());
-        writer.writeUnsignedByte((short) this.splines.size());
+        writer.writeUnsignedByte(this.collprims.size());
+        writer.writeUnsignedByte(this.splines.size());
         writer.writeUnsignedShort(0); // Skip unknown value.
 
         // 2 Runtime pointer fields.
@@ -148,7 +148,7 @@ public class MediEvilMapGridSquare extends SCGameData<MediEvilGameInstance> impl
 
         MediEvilMapCollprimsPacket collprimsPacket = getMap().getCollprimsPacket();
         for (int i = 0; i < this.collprims.size(); i++) {
-            int colPrimId = reader.readUnsignedShortAsInt();
+            int colPrimId = reader.readUnsignedShort();
             if (colPrimId >= collprimsPacket.getCollprims().size()) {
                 getLogger().severe("Skipping reference to invalid colPrim (ID: %d)!", colPrimId);
                 this.collprims.remove(i--);
@@ -169,7 +169,7 @@ public class MediEvilMapGridSquare extends SCGameData<MediEvilGameInstance> impl
             return;
         }
 
-        writer.writeAddressTo(this.tempColPrimIdPointer);
+        writer.writeCurrentAddressTo(this.tempColPrimIdPointer);
         this.tempColPrimIdPointer = -1;
 
         MediEvilMapCollprimsPacket collprimsPacket = getMap().getCollprimsPacket();
@@ -197,7 +197,7 @@ public class MediEvilMapGridSquare extends SCGameData<MediEvilGameInstance> impl
 
         List<MediEvilMap2DSpline> splines = this.gridPacket.getParentFile().getSpline2DPacket().getSplines();
         for (int i = 0; i < this.splines.size(); i++) {
-            int splineIndex = reader.readUnsignedByteAsShort();
+            int splineIndex = reader.readUnsignedByte();
             if (splineIndex >= splines.size())
                 throw new IllegalArgumentException("Invalid splineIndex: " + splineIndex);
 
@@ -215,11 +215,11 @@ public class MediEvilMapGridSquare extends SCGameData<MediEvilGameInstance> impl
             return;
         }
 
-        writer.writeAddressTo(this.tempSplinePointer);
+        writer.writeCurrentAddressTo(this.tempSplinePointer);
         this.tempSplinePointer = -1;
 
         for (int i = 0; i < this.splines.size(); i++)
-            writer.writeUnsignedByte((short) this.splines.get(i).getId());
+            writer.writeUnsignedByte(this.splines.get(i).getId());
     }
 
     @Override

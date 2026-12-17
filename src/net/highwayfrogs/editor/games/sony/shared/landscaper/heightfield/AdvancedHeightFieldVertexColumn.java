@@ -45,7 +45,7 @@ public class AdvancedHeightFieldVertexColumn extends SCSharedGameData {
         this.rootVertex = rootVertexId >= 0 ? getLandscape().getVertices().get(rootVertexId) : null;
 
         this.sortedVertices.clear();
-        short vertexCount = reader.readUnsignedByteAsShort(); // Due to the limitation of how many polygons can be in a group, most likely this is
+        short vertexCount = reader.readUnsignedByte(); // Due to the limitation of how many polygons can be in a group, most likely this is
         for (int i = 0; i < vertexCount; i++) {
             int vertexId = reader.readInt();
             LandscapeVertex vertex = getLandscape().getVertices().get(vertexId);
@@ -56,7 +56,7 @@ public class AdvancedHeightFieldVertexColumn extends SCSharedGameData {
     @Override
     public void save(DataWriter writer) {
         writer.writeInt(this.rootVertex != null ? this.rootVertex.getVertexId() : -1);
-        writer.writeUnsignedByte((short) this.sortedVertices.size());
+        writer.writeUnsignedByte(this.sortedVertices.size());
         for (int i = 0; i < this.sortedVertices.size(); i++)
             writer.writeInt(this.sortedVertices.get(i).getVertexId());
     }

@@ -31,13 +31,13 @@ public class PTAction extends SCSharedGameData {
     @Override
     public void load(DataReader reader) {
         reader.skipBytesRequireEmpty(Constants.SHORT_SIZE); // This value seems to be calculated by the anim file load function.
-        int actionIndex = reader.readUnsignedShortAsInt();
+        int actionIndex = reader.readUnsignedShort();
         reader.skipBytesRequireEmpty(Constants.POINTER_SIZE); // Runtime pointer.
-        this.rootTransformIndex = reader.readUnsignedShortAsInt();
-        int transformCount = reader.readUnsignedShortAsInt();
-        int keyFrameCount = reader.readUnsignedShortAsInt();
+        this.rootTransformIndex = reader.readUnsignedShort();
+        int transformCount = reader.readUnsignedShort();
+        int keyFrameCount = reader.readUnsignedShort();
         this.transformationIndices = new short[transformCount][keyFrameCount];
-        this.virtualFrames = new int[reader.readUnsignedShortAsInt()];
+        this.virtualFrames = new int[reader.readUnsignedShort()];
         this.keyFrameIndexListPointer = reader.readInt();
         this.transformIndexListPointer = reader.readInt(); // List of transform indices for each keyframe of each transform.
 
@@ -99,7 +99,7 @@ public class PTAction extends SCSharedGameData {
         if (this.keyFrameIndexListPointer <= 0)
             throw new RuntimeException("Cannot read key frame list, the pointer is invalid.");
 
-        writer.writeAddressTo(this.keyFrameIndexListPointer);
+        writer.writeCurrentAddressTo(this.keyFrameIndexListPointer);
         for (int i = 0; i < this.virtualFrames.length; i++)
             writer.writeInt(this.virtualFrames[i]);
 
@@ -114,7 +114,7 @@ public class PTAction extends SCSharedGameData {
         if (this.transformIndexListPointer <= 0)
             throw new RuntimeException("Cannot write transform index list, the pointer is invalid.");
 
-        writer.writeAddressTo(this.transformIndexListPointer);
+        writer.writeCurrentAddressTo(this.transformIndexListPointer);
         for (int transform = 0; transform < this.transformationIndices.length; transform++)
             for (int keyFrame = 0; keyFrame < this.transformationIndices[transform].length; keyFrame++)
                 writer.writeShort(this.transformationIndices[transform][keyFrame]);

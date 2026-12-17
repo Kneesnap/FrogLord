@@ -55,10 +55,10 @@ public class MisfitModel3DObject implements IBinarySerializable {
     @Override
     public void load(DataReader reader) {
         reader.verifyString(SIGNATURE);
-        this.majorVersion = reader.readUnsignedByteAsShort();
-        this.minorVersion = reader.readUnsignedByteAsShort();
-        this.modelFlags = reader.readUnsignedByteAsShort();
-        short dataSegmentCount = reader.readUnsignedByteAsShort();
+        this.majorVersion = reader.readUnsignedByte();
+        this.minorVersion = reader.readUnsignedByte();
+        this.modelFlags = reader.readUnsignedByte();
+        short dataSegmentCount = reader.readUnsignedByte();
 
         Utils.verify(majorVersion == 1 && (minorVersion >= 4 && minorVersion <= 7), "Unsupported Version: (" + majorVersion + "." + minorVersion + ")");
 
@@ -73,7 +73,7 @@ public class MisfitModel3DObject implements IBinarySerializable {
 
     private void readRound(DataReader reader, int dataSegmentCount, boolean firstRound) {
         for (int i = 0; i < dataSegmentCount; i++) {
-            int offsetType = reader.readUnsignedShortAsInt();
+            int offsetType = reader.readUnsignedShort();
             OffsetType type = OffsetType.getOffsetType(offsetType);
             int offsetAddress = reader.readInt();
 
@@ -137,7 +137,7 @@ public class MisfitModel3DObject implements IBinarySerializable {
         }
 
         // Write the count after calculating which segments are being written.
-        writer.writeUnsignedByte((short) (this.segments.size() + 1)); // Add 1 to account for EOF.
+        writer.writeUnsignedByte((this.segments.size() + 1)); // Add 1 to account for EOF.
 
         // Write headers.
         Map<MMDataBlockHeader<?>, Integer> headerAddressMap = new HashMap<>();
@@ -152,12 +152,12 @@ public class MisfitModel3DObject implements IBinarySerializable {
 
         // Write chunks.
         for (MMDataBlockHeader<?> header : getSegments()) {
-            writer.writeAddressTo(headerAddressMap.remove(header));
+            writer.writeCurrentAddressTo(headerAddressMap.remove(header));
             header.save(writer);
         }
 
         // Write EOF Pointer.
-        writer.writeAddressTo(eofHeaderAddress);
+        writer.writeCurrentAddressTo(eofHeaderAddress);
     }
 
     /**

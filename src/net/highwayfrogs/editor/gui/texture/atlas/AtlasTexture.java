@@ -80,6 +80,21 @@ public class AtlasTexture extends Texture {
         super.updateCachedImage(image);
     }
 
+    @Override
+    public void markImageDirty() {
+        super.markImageDirty();
+        this.atlasCachedImageInvalid = true;
+        this.atlas.markImageDirty();
+    }
+
+    /**
+     * Atlas dimensions affect normalized UVs even when this texture's pixel position is unchanged.
+     */
+    public void markTextureCoordinatesDirty() {
+        ensureNotDisposed();
+        this.meshTextureCoordsInvalid = true;
+    }
+
     /**
      * Sets the x position of the top left-hand corner of this texture (with padding) in the atlas.
      * @param value The new x coordinate value

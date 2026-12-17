@@ -82,7 +82,7 @@ public abstract class LandscapePolygon extends SCSharedGameData implements ILand
 
     @Override
     public void load(DataReader reader) {
-        PSXPolygonType polygonType = PSXPolygonType.values()[reader.readUnsignedByteAsShort()];
+        PSXPolygonType polygonType = PSXPolygonType.values()[reader.readUnsignedByte()];
         invalidateArrays(polygonType);
 
         // 1) Read vertices.
@@ -105,7 +105,7 @@ public abstract class LandscapePolygon extends SCSharedGameData implements ILand
 
     @Override
     public void save(DataWriter writer) {
-        writer.writeUnsignedByte((short) getPolygonType().ordinal());
+        writer.writeUnsignedByte(getPolygonType().ordinal());
 
         // 1) Write vertices.
         for (int i = 0; i < this.vertices.length; i++) {

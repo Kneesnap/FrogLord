@@ -1,8 +1,5 @@
 package net.highwayfrogs.editor.gui.extra.hash;
 
-import net.highwayfrogs.editor.Constants;
-import net.highwayfrogs.editor.system.IntList;
-
 /**
  * Contains utilities for symbol name hashing for Frogger. (PsyQ 4.0's Assembler & Linker)
  * Created by Kneesnap on 2/24/2022.
@@ -20,7 +17,7 @@ public class FroggerHashUtil {
      * @param input The string to hash.
      * @return fullLinkerHash
      */
-    public static int getPsyQFullLinkerHash(String input) {
+    public static int getPsyQFullLinkerHash(CharSequence input) {
         int hash = input.length();
         for (int i = 0; i < input.length(); i++)
             hash += input.charAt(i);
@@ -32,8 +29,17 @@ public class FroggerHashUtil {
      * @param input The string to hash.
      * @return linkerHash
      */
-    public static int getPsyQLinkerHash(String input) {
+    public static int getPsyQLinkerHash(CharSequence input) {
         return getPsyQFullLinkerHash(input) % PSYQ_LINKER_HASH_TABLE_SIZE;
+    }
+
+    /**
+     * Gets the hash of the supplied string using the linker's algorithm.
+     * @param input The string to hash.
+     * @return linkerHash
+     */
+    public static int getPsyQLinkerHash(CharSequence input, int startHash) {
+        return (startHash + getPsyQFullLinkerHash(input)) % PSYQ_LINKER_HASH_TABLE_SIZE;
     }
 
     /**
@@ -41,7 +47,7 @@ public class FroggerHashUtil {
      * @param input The string to hash.
      * @return fullAssemblerHash
      */
-    public static int getPsyQFullAssemblerHash(String input) {
+    public static int getPsyQFullAssemblerHash(CharSequence input) {
         int hash = 0;
         for (int i = 0; i < input.length(); i++)
             hash += input.charAt(i);
@@ -53,21 +59,8 @@ public class FroggerHashUtil {
      * @param input The string to hash.
      * @return assemblerHash
      */
-    public static int getPsyQAssemblerHash(String input) {
+    public static int getPsyQAssemblerHash(CharSequence input) {
         return getPsyQFullAssemblerHash(input) % PSYQ_ASSEMBLER_HASH_TABLE_SIZE;
-    }
-
-    /**
-     * Converts a linker hash into an assembler hash.
-     * @param linkerHash The linker hash to convert.
-     * @param strLength  The length of the string which the linker hash was created from.
-     * @return assemblerHash
-     */
-    public static int convertPsyQLinkerHashToAssemblerHash(int linkerHash, int strLength) {
-        int assemblerHash = linkerHash - strLength;
-        while (assemblerHash < 0)
-            assemblerHash += PSYQ_ASSEMBLER_HASH_TABLE_SIZE;
-        return assemblerHash % PSYQ_ASSEMBLER_HASH_TABLE_SIZE;
     }
 
     /**
@@ -76,7 +69,7 @@ public class FroggerHashUtil {
      * @param linkerHash The linker hash of the full string
      * @return modifiedHash
      */
-    public static int getPsyQLinkerHashWithoutSubstring(String toRemove, int linkerHash) {
+    public static int getPsyQLinkerHashWithoutSubstring(CharSequence toRemove, int linkerHash) {
         int result = linkerHash - FroggerHashUtil.getPsyQLinkerHash(toRemove);
         while (result < 0)
             result += PSYQ_LINKER_HASH_TABLE_SIZE;
@@ -105,7 +98,7 @@ public class FroggerHashUtil {
      * @param input the string to calculate the hash from
      * @return earlySLinkHash
      */
-    public static short getEarlySLinkHash(String input) {
+    public static short getEarlySLinkHash(CharSequence input) {
         if (input.length() == 0)
             return 0;
 
@@ -154,7 +147,7 @@ public class FroggerHashUtil {
      * @param input the string to calculate the hash from
      * @return fullHash
      */
-    public static int getMsvcC1FullHash(String input, int startHash) {
+    public static int getMsvcC1FullHash(CharSequence input, int startHash) {
         if (input == null)
             throw new NullPointerException("input");
 
@@ -163,44 +156,6 @@ public class FroggerHashUtil {
             hash = input.charAt(i) + (hash >>> MSVC_SHIFT_RIGHT) + (hash << MSVC_SHIFT_LEFT);
 
         return hash;
-    }
-
-    /**
-     * Takes a full MSVC hash, and generates an earlier iteration of the hash, with the final characters of the hash having been removed.
-     * Example: getFullMsvcHashWithoutSuffix(getMsvcC1FullHash("hello"), "llo") == getMsvcC1FullHash("he").
-     * This function may or may not end up being useful, it was added for exploratory purposes.
-     * The following function re-implements the reverse-engineered algorithm.
-     * @param startHash the hash to remove the suffix from
-     * @param suffix the suffix to remove from the hash
-     * @return fullMsvcHashes which could have turned into the described hash
-     */
-    public static int[] getFullMsvcHashesWithoutSuffix(int startHash, String suffix) {
-        if (suffix == null)
-            throw new NullPointerException("suffix");
-
-        IntList hashes = new IntList();
-        IntList nextHashes = new IntList();
-        nextHashes.add(startHash);
-        for (int i = suffix.length() - 1; i >= 0; i--) {
-            char suffixChar = suffix.charAt(i);
-
-            IntList temp = hashes;
-            hashes = nextHashes;
-            nextHashes = temp;
-            nextHashes.clear();
-            for (int j = 0; j < hashes.size(); j++) {
-                int oldHash = hashes.get(j);
-
-                int[] newHashes = getPreviousFullMsvcHashes(oldHash - suffixChar);
-                for (int k = 0; k < newHashes.length; k++) {
-                    int nextHash = newHashes[k];
-                    if (!nextHashes.contains(nextHash))
-                        nextHashes.add(nextHash);
-                }
-            }
-        }
-
-        return nextHashes.getArray();
     }
 
     /**
@@ -215,35 +170,27 @@ public class FroggerHashUtil {
      *  3 Predecessors: 132152840 Occurrences (3.076%)
      *  4 Predecessors: 813565924 Occurrences (18.942%)
      *  5 Predecessors: 49557312 Occurrences (1.153%)
-     * @param hash the hash to calculate the previous iteration for
+     * @param targetHash the hash to calculate the previous iteration for
+     * @param character the character to remove from the hash. (Use '\0' if there is none.)
      * @return lastIterationFullMsvcHash
      */
-    public static int[] getPreviousFullMsvcHashes(int hash) {
-        if (hash == 0) // 0 is what we use in finishPreviousHash() as a placeholder value, so we'll hardcode the correct result to avoid it breaking.
-            return new int[] {0};
+    public static int getPreviousFullMsvcHashes(int targetHash, char character, int[] output) {
+        if (output == null || output.length != 5)
+            throw new IllegalArgumentException("output must be non-null and of length 5.");
 
-        int lastHashStart = ((hash & ((1 << MSVC_SHIFT_LEFT) - 1)) << MSVC_SHIFT_RIGHT); // The last two bits are directly from the previous hash.
-        int maxAmount = (1 << MSVC_SHIFT_RIGHT);
-        IntList results = new IntList();
-        for (int i = 0; i < maxAmount; i++) {
-            int resultHash = finishPreviousHash(hash, lastHashStart | i);
-            if (resultHash != 0 && !results.contains(resultHash))
-                results.add(resultHash);
+        long target = (targetHash - character) & 0xFFFFFFFFL;
+        int count = 0;
+
+        // For h=16q+r, F(h)=4h+floor(h/16)=65q+4r. F(h) is less than 5*2^32, so 5 quotients is the maximum.
+        // Also, we have run this method on all 32-bit integers, with statistics seen above, which also proves that 5 is the maximum.
+        for (int k = 0; k < 5; k++) {
+            long unwrapped = target + k * (1L << 32);
+            long quotient = unwrapped / 65;
+            int remainder = (int) (unwrapped % 65);
+            if (quotient < (1L << 28) && remainder <= 60 && remainder % 4 == 0)
+                output[count++] = (int) (16 * quotient + remainder / 4);
         }
-
-        return results.getArray();
-    }
-
-    private static int finishPreviousHash(int hash, int previousHash) {
-        // Bits 0-5 have been set in previousHash, so it's time to solve for bits 4-31
-
-        for (int i = MSVC_SHIFT_LEFT; i < Constants.BITS_PER_INTEGER - MSVC_SHIFT_RIGHT; i++) {
-            int testHash = (previousHash >>> MSVC_SHIFT_RIGHT) + (previousHash << MSVC_SHIFT_LEFT);
-            if (((testHash >>> i) & 1) != ((hash >>> i) & 1))
-                previousHash |= 1 << (i + MSVC_SHIFT_RIGHT);
-        }
-
-        return getMsvcC1FullHash("\0", previousHash) == hash ? previousHash : 0;
+        return count;
     }
 
     /**

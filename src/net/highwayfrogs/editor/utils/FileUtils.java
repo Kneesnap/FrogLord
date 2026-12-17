@@ -597,7 +597,7 @@ public class FileUtils {
             if (!folder.canWrite() && !folder.setWritable(true)) // We want it to properly create popups based on thread/etc., since this error is one which is likely the user's responsibility.
                 throw new IOException("Can't write to the file '" + outputFile.getName() + "'." + Constants.NEWLINE + "Check that you have permission to save to this folder.");
 
-            if (outputFile.isFile() && outputFile.exists() && !outputFile.canWrite() && !outputFile.setWritable(true)) // TODO: Consider changing this to a Yes/No popup, with the ability to accept all
+            if (outputFile.isFile() && outputFile.exists() && !outputFile.canWrite() && !outputFile.setWritable(true))
                 throw new IOException("Can't write to the file '" + outputFile.getName() + "'." + Constants.NEWLINE + "Check that you have permission to write to this file.");
 
             if (outputFile.exists() && !outputFile.setLastModified(System.currentTimeMillis()))
@@ -1109,7 +1109,7 @@ public class FileUtils {
         reader.jumpTemp(0);
         reader.verifyString(PSX_EXECUTABLE_SIGNATURE); // Ensure it's a PSX executable.
         reader.skipBytes(16);
-        long baseMemoryAddress = reader.readUnsignedIntAsLong();
+        long baseMemoryAddress = reader.readUnsignedInt();
         reader.jumpReturn();
 
         return baseMemoryAddress;

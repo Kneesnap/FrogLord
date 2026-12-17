@@ -42,7 +42,7 @@ public class PTActionSetFile extends SCSharedGameFile {
         reader.verifyString(IDENTIFIER_STRING);
         this.flags = reader.readInt();
         warnAboutInvalidBitFlags(this.flags, 0);
-        int actionSetCount = reader.readUnsignedShortAsInt();
+        int actionSetCount = reader.readUnsignedShort();
         reader.skipBytesRequireEmpty(Constants.SHORT_SIZE); // Padding.
         int actionSetListPointer = reader.readInt();
 
@@ -86,7 +86,7 @@ public class PTActionSetFile extends SCSharedGameFile {
         int actionSetListPointer = writer.writeNullPointer();
 
         // 1) Write action sets.
-        writer.writeAddressTo(actionSetListPointer);
+        writer.writeCurrentAddressTo(actionSetListPointer);
         for (int i = 0; i < this.actionSets.size(); i++)
             this.actionSets.get(i).save(writer);
 

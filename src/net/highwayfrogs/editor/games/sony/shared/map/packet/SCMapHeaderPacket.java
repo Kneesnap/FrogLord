@@ -31,9 +31,9 @@ public class SCMapHeaderPacket<TGameInstance extends SCGameInstance> extends SCM
 
     @Override
     protected void loadBody(DataReader reader, int endIndex) {
-        long fileLengthInBytes = reader.readUnsignedIntAsLong();
-        int packetCount = reader.readUnsignedShortAsInt();
-        int versionCode = reader.readUnsignedShortAsInt();
+        long fileLengthInBytes = reader.readUnsignedInt();
+        int packetCount = reader.readUnsignedShort();
+        int versionCode = reader.readUnsignedShort();
         this.sectionId = reader.readInt();
 
         // Read header identifiers.
@@ -60,7 +60,7 @@ public class SCMapHeaderPacket<TGameInstance extends SCGameInstance> extends SCM
         writer.writeUnsignedShort(VERSION_CODE); // Version code.
         writer.writeInt(this.sectionId); // Section ID.
         int headerListPtrAddress = writer.writeNullPointer();
-        writer.writeAddressTo(headerListPtrAddress);
+        writer.writeCurrentAddressTo(headerListPtrAddress);
         for (int i = 0; i < getParentFile().getFilePackets().size(); i++) {
             SCFilePacket<? extends SCChunkedFile<TGameInstance>, TGameInstance> filePacket = getParentFile().getFilePackets().get(i);
             if (filePacket.isActive())

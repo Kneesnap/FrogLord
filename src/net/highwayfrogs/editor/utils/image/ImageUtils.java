@@ -132,7 +132,8 @@ public class ImageUtils {
     public static BufferedImage copyImage(BufferedImage source, BufferedImage target) {
         if (target == null || target.getWidth() != source.getWidth() || target.getHeight() != source.getHeight() || target.getType() != source.getType())
             target = new BufferedImage(source.getWidth(), source.getHeight(), source.getType());
-        Graphics g = target.getGraphics();
+        Graphics2D g = target.createGraphics();
+        g.setComposite(AlphaComposite.Src); // The default is SrcOver, which can retain old colors using textures which aren't fully opaque.
         g.drawImage(source, 0, 0, null);
         g.dispose();
         return target;

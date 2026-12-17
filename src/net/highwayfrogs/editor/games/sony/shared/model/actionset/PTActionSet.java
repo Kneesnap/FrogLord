@@ -40,11 +40,11 @@ public class PTActionSet extends SCSharedGameData {
     public void load(DataReader reader) {
         this.flags = reader.readInt();
         warnAboutInvalidBitFlags(this.flags, FLAG_VALIDATION_MASK);
-        int rotationCount = reader.readUnsignedShortAsInt();
-        int rotationTranslationCount = reader.readUnsignedShortAsInt();
+        int rotationCount = reader.readUnsignedShort();
+        int rotationTranslationCount = reader.readUnsignedShort();
         this.rotationDataPointer = reader.readInt();
         this.rotationTranslationDataPointer = reader.readInt();
-        int actionCount = reader.readUnsignedShortAsInt();
+        int actionCount = reader.readUnsignedShort();
         reader.skipBytesRequireEmpty(Constants.SHORT_SIZE); // Seems to be set to zero on load, and I can't find any time when it isn't 0 to start with. Probably padding.
         this.actionListAddress = reader.readInt();
 
@@ -146,7 +146,7 @@ public class PTActionSet extends SCSharedGameData {
         if (this.actionListAddress <= 0)
             throw new RuntimeException("Cannot write action list, the action list pointer is invalid.");
 
-        writer.writeAddressTo(this.actionListAddress);
+        writer.writeCurrentAddressTo(this.actionListAddress);
         for (int i = 0; i < this.actions.size(); i++)
             this.actions.get(i).save(writer);
 
@@ -161,7 +161,7 @@ public class PTActionSet extends SCSharedGameData {
         if (this.rotationDataPointer <= 0)
             throw new RuntimeException("Cannot write untranslated rotation list, the pointer is invalid.");
 
-        writer.writeAddressTo(this.rotationDataPointer);
+        writer.writeCurrentAddressTo(this.rotationDataPointer);
         for (int i = 0; i < this.rotations.size(); i++)
             this.rotations.get(i).save(writer);
 
@@ -176,7 +176,7 @@ public class PTActionSet extends SCSharedGameData {
         if (this.rotationTranslationDataPointer <= 0)
             throw new RuntimeException("Cannot write translated rotation list, the pointer is invalid.");
 
-        writer.writeAddressTo(this.rotationTranslationDataPointer);
+        writer.writeCurrentAddressTo(this.rotationTranslationDataPointer);
         for (int i = 0; i < this.rotationWithTranslations.size(); i++)
             this.rotationWithTranslations.get(i).save(writer);
 

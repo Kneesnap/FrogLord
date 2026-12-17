@@ -47,9 +47,9 @@ public class MRMofHilite extends SCSharedGameData {
 
     @Override
     public void load(DataReader reader) {
-        this.hiliteType = reader.readUnsignedByteAsShort();
-        this.attachType = HiliteAttachType.values()[reader.readUnsignedByteAsShort()];
-        this.tempAttachIndex = reader.readUnsignedShortAsInt();
+        this.hiliteType = reader.readUnsignedByte();
+        this.attachType = HiliteAttachType.values()[reader.readUnsignedByte()];
+        this.tempAttachIndex = reader.readUnsignedShort();
         reader.skipBytesRequireEmpty(Constants.INTEGER_SIZE); // Runtime. (Even for interpolation)
         reader.skipBytesRequireEmpty(Constants.INTEGER_SIZE); // Runtime.
     }
@@ -57,7 +57,7 @@ public class MRMofHilite extends SCSharedGameData {
     @Override
     public void save(DataWriter writer) {
         writer.writeUnsignedByte(this.hiliteType);
-        writer.writeUnsignedByte((short) this.attachType.ordinal());
+        writer.writeUnsignedByte(this.attachType.ordinal());
 
         int saveId;
         if (this.attachType == HiliteAttachType.VERTEX) {

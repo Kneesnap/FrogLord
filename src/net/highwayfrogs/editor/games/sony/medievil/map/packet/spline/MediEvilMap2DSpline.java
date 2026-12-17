@@ -111,17 +111,17 @@ public class MediEvilMap2DSpline extends SCGameData<MediEvilGameInstance> implem
 
 
         if (testDeadStartSubDivsEnabled()) {
-            editorGrid.addSignedShortField("Dead Start Subdivisions", DataUtils.byteToUnsignedShort(this.numDeadSubDivsStart),
+            editorGrid.addSignedShortField("Dead Start Subdivisions", DataUtils.toUnsignedByte(this.numDeadSubDivsStart),
                     testValue -> testValue >= 0 && testValue < this.subDivisions.size(), newValue -> {
-                this.numDeadSubDivsStart = DataUtils.unsignedShortToByte(newValue);
+                this.numDeadSubDivsStart = DataUtils.toSignedByte(newValue);
                 manager.updatePreview(this);
             });
         }
 
         if (testDeadEndSubDivsEnabled()) {
-            editorGrid.addSignedShortField("Dead End Subdivisions", DataUtils.byteToUnsignedShort(this.numDeadSubDivsEnd),
+            editorGrid.addSignedShortField("Dead End Subdivisions", DataUtils.toUnsignedByte(this.numDeadSubDivsEnd),
                     testValue -> testValue >= 0 && testValue < this.subDivisions.size(), newValue -> {
-                this.numDeadSubDivsEnd = DataUtils.unsignedShortToByte(newValue);
+                this.numDeadSubDivsEnd = DataUtils.toSignedByte(newValue);
                 manager.updatePreview(this);
             });
         }
@@ -272,9 +272,9 @@ public class MediEvilMap2DSpline extends SCGameData<MediEvilGameInstance> implem
         propertyList.addInteger("Unique ID", this.uniqueId);
         propertyList.addString("Flags", String.format("%02X", this.flags));
         if (testDeadStartSubDivsEnabled())
-            propertyList.addInteger("Number of dead sub-division starts", DataUtils.byteToUnsignedShort(this.numDeadSubDivsStart));
+            propertyList.addInteger("Number of dead sub-division starts", DataUtils.toUnsignedByte(this.numDeadSubDivsStart));
         if (testDeadEndSubDivsEnabled())
-            propertyList.addInteger("Number of dead sub-division ends", DataUtils.byteToUnsignedShort(this.numDeadSubDivsEnd));
+            propertyList.addInteger("Number of dead sub-division ends", DataUtils.toUnsignedByte(this.numDeadSubDivsEnd));
 
         propertyList.addString(this.pathChain, "Path Chain", this.pathChain != null ? "ID: " + this.pathChain.getId() : "None");
         propertyList.addString(this.cameraSpline, "Camera Spline", this.cameraSpline != null ? "ID: " + this.cameraSpline.getId() : "None");
@@ -304,7 +304,7 @@ public class MediEvilMap2DSpline extends SCGameData<MediEvilGameInstance> implem
 
     @Override
     public void load(DataReader reader) {
-        short subDivCount = reader.readUnsignedByteAsShort();
+        short subDivCount = reader.readUnsignedByte();
         this.tempCameraSplineId = reader.readByte();
         this.tempParentChainId = reader.readByte();
         this.numDeadSubDivsStart = reader.readByte();
@@ -322,9 +322,9 @@ public class MediEvilMap2DSpline extends SCGameData<MediEvilGameInstance> implem
     @Override
     public void save(DataWriter writer) {
         updateFlags();
-        writer.writeUnsignedByte((short) this.subDivisions.size());
-        writer.writeUnsignedByte((short) (this.cameraSpline != null ? this.cameraSpline.getId() : 0xFF));
-        writer.writeUnsignedByte((short) this.pathChain.getId());
+        writer.writeUnsignedByte(this.subDivisions.size());
+        writer.writeUnsignedByte(this.cameraSpline != null ? this.cameraSpline.getId() : 0xFF);
+        writer.writeUnsignedByte(this.pathChain.getId());
         writer.writeByte(this.numDeadSubDivsStart);
         writer.writeByte(this.numDeadSubDivsEnd);
         writer.writeByte(this.flags);
@@ -348,7 +348,7 @@ public class MediEvilMap2DSpline extends SCGameData<MediEvilGameInstance> implem
         if (this.tempSplineSubDivPointer <= 0)
             throw new RuntimeException("Cannot save tempSplineSubDivPointer, the pointer " + NumberUtils.toHexString(this.tempSplineSubDivPointer) + " is invalid.");
 
-        writer.writeAddressTo(this.tempSplineSubDivPointer);
+        writer.writeCurrentAddressTo(this.tempSplineSubDivPointer);
         this.tempSplineSubDivPointer = -1;
 
         // Write subdivisions.

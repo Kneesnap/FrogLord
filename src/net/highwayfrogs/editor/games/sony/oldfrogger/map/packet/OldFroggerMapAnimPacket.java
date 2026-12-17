@@ -56,15 +56,15 @@ public class OldFroggerMapAnimPacket extends OldFroggerMapPacket {
         int extraDataPtr = writer.writeNullPointer();
 
         // Write UV animations.
-        writer.writeAddressTo(uvAnimPtr);
+        writer.writeCurrentAddressTo(uvAnimPtr);
         for (int i = 0; i < this.uvAnimations.size(); i++)
             this.uvAnimations.get(i).save(writer);
 
         // Write texture animations.
-        writer.writeAddressTo(texAnimPtr);
+        writer.writeCurrentAddressTo(texAnimPtr);
 
         // Write extra data.
-        writer.writeAddressTo(extraDataPtr);
+        writer.writeCurrentAddressTo(extraDataPtr);
     }
 
     @Override
@@ -93,10 +93,10 @@ public class OldFroggerMapAnimPacket extends OldFroggerMapPacket {
         public void load(DataReader reader) {
             this.vertexPointer = reader.readInt();
             this.vertexCount = reader.readInt();
-            this.deltaU = reader.readUnsignedByteAsShort();
-            this.deltaV = reader.readUnsignedByteAsShort();
-            this.target = reader.readUnsignedShortAsInt();
-            this.count = reader.readUnsignedShortAsInt();
+            this.deltaU = reader.readUnsignedByte();
+            this.deltaV = reader.readUnsignedByte();
+            this.target = reader.readUnsignedShort();
+            this.count = reader.readUnsignedShort();
             reader.alignRequireEmpty(4);
         }
 

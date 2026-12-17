@@ -53,12 +53,12 @@ public class MediEvilMapGraphicsPacket extends MediEvilMapPacket implements IPro
 
     @Override
     protected void loadBody(DataReader reader, int endIndex) {
-        int g3PolyCount = reader.readUnsignedShortAsInt();
-        int g4PolyCount = reader.readUnsignedShortAsInt();
-        int gt3PolyCount = reader.readUnsignedShortAsInt();
-        int gt4PolyCount = reader.readUnsignedShortAsInt();
-        int vertexCount = reader.readUnsignedShortAsInt();
-        this.vertexGridResolution = reader.readUnsignedByteAsShort(); // Dimensions of vertex grid.
+        int g3PolyCount = reader.readUnsignedShort();
+        int g4PolyCount = reader.readUnsignedShort();
+        int gt3PolyCount = reader.readUnsignedShort();
+        int gt4PolyCount = reader.readUnsignedShort();
+        int vertexCount = reader.readUnsignedShort();
+        this.vertexGridResolution = reader.readUnsignedByte(); // Dimensions of vertex grid.
         this.vertexGridShift = calculateVertexGridShift(this.vertexGridResolution);
         reader.skipBytesRequireEmpty(Constants.BYTE_SIZE);
 
@@ -140,22 +140,22 @@ public class MediEvilMapGraphicsPacket extends MediEvilMapPacket implements IPro
         int vertexGridLengthTablePtr = writer.writeNullPointer();
 
         // Write polygons.
-        writer.writeAddressTo(polygonListPtr);
+        writer.writeCurrentAddressTo(polygonListPtr);
         for (int i = 0; i < this.polygons.size(); i++)
             this.polygons.get(i).save(writer);
 
         // Write vertices.
-        writer.writeAddressTo(vertexListPtr);
+        writer.writeCurrentAddressTo(vertexListPtr);
         for (int i = 0; i < this.vertices.size(); i++)
             this.vertices.get(i).saveWithPadding(writer);
 
         // Write grid offset table.
-        writer.writeAddressTo(vertexGridOffsetTablePtr);
+        writer.writeCurrentAddressTo(vertexGridOffsetTablePtr);
         for (int i = 0; i < this.vertexGridOffsetTable.length; i++)
             writer.writeShort(this.vertexGridOffsetTable[i]);
 
         // Write grid length table.
-        writer.writeAddressTo(vertexGridLengthTablePtr);
+        writer.writeCurrentAddressTo(vertexGridLengthTablePtr);
         for (int i = 0; i < this.vertexGridLengthTable.length; i++)
             writer.writeShort(this.vertexGridLengthTable[i]);
     }
@@ -270,7 +270,7 @@ public class MediEvilMapGraphicsPacket extends MediEvilMapPacket implements IPro
             int currentGridIndex = getVertexGridIndex(vertex);
 
             if (currentGridIndex > lastGridIndex) {
-                Arrays.fill(this.vertexGridOffsetTable, lastGridIndex + 1, currentGridIndex + 1, DataUtils.unsignedIntToShort(i));
+                Arrays.fill(this.vertexGridOffsetTable, lastGridIndex + 1, currentGridIndex + 1, DataUtils.toSignedShort(i));
                 lastGridIndex = currentGridIndex;
             } else if (currentGridIndex < lastGridIndex) {
                 throw new IllegalStateException("currentGridIndex (" + currentGridIndex + ") < lastGridIndex (" + lastGridIndex + "), this should not be possible!");
@@ -279,7 +279,7 @@ public class MediEvilMapGraphicsPacket extends MediEvilMapPacket implements IPro
             this.vertexGridLengthTable[currentGridIndex]++;
         }
 
-        Arrays.fill(this.vertexGridOffsetTable, lastGridIndex + 1, this.vertexGridOffsetTable.length, DataUtils.unsignedIntToShort(this.vertices.size()));
+        Arrays.fill(this.vertexGridOffsetTable, lastGridIndex + 1, this.vertexGridOffsetTable.length, DataUtils.toSignedShort(this.vertices.size()));
     }
 
     private int getVertexGridIndex(SVector vertex) {
